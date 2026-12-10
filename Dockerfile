@@ -1,0 +1,69 @@
+# AgenDAV, a CalDAV web client, from the upstream release tarball.
+#
+# The tarball ships vendor/ and the built assets, so nothing is compiled here.
+# It runs on Alpine with nginx and php-fpm 8.5 (AgenDAV 3.x needs PHP >= 8.5).
+# Settings come from environment variables (files/settings.php); the database
+# is SQLite under /app/var, created and migrated on every start.
+FROM docker.io/library/alpine:3.25 AS builder
+
+ARG VERSION=3.4.0
+ARG SHA256=38fca19564ad377bba4fca12a8cd4aac356d253a639a801517d9f9fc3b9a70f9
+
+ADD https://github.com/agendav/agendav/releases/download/${VERSION}/agendav-${VERSION}.tar.gz /tmp/agendav.tar.gz
+RUN echo "${SHA256}  /tmp/agendav.tar.gz" | sha256sum -c - && \
+    mkdir /app && \
+    tar -xzf /tmp/agendav.tar.gz -C /app --strip-components=1 && \
+    # development and packaging files, not needed to run it
+    rm -rf /app/docker /app/docs /app/tests /app/build /app/.github \
+      /app/docker-compose.yml /app/Dockerfile /app/package.json /app/package-lock.json && \
+    grep -q "const V = '${VERSION}';" /app/src/Version.php
+
+FROM docker.io/library/alpine:3.25
+
+ARG VERSION=3.4.0
+LABEL org.opencontainers.image.title="agendav" \
+      org.opencontainers.image.description="AgenDAV CalDAV web client on Alpine, nginx and php-fpm" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.source="https://github.com/visibilityspots/dockerfile-agendav"
+
+# apk upgrade first: the base image lags behind the Alpine repo.
+RUN apk upgrade --no-cache && \
+    apk add --no-cache \
+      nginx \
+      php85 \
+      php85-ctype \
+      php85-curl \
+      php85-dom \
+      php85-fpm \
+      php85-iconv \
+      php85-intl \
+      php85-mbstring \
+      php85-openssl \
+      php85-pdo \
+      php85-pdo_sqlite \
+      php85-session \
+      php85-simplexml \
+      php85-tokenizer \
+      php85-xml \
+      php85-xmlreader \
+      php85-xmlwriter && \
+    ln -sf php85 /usr/bin/php && \
+    adduser -S -D -H -u 101 -G nginx -h /app agendav && \
+    rm -f /etc/nginx/http.d/default.conf /etc/php85/php-fpm.d/www.conf && \
+    ln -sf /dev/stdout /var/log/nginx/access.log && \
+    ln -sf /dev/stderr /var/log/nginx/error.log
+
+COPY files/nginx.conf /etc/nginx/http.d/agendav.conf
+COPY files/php-fpm.conf /etc/php85/php-fpm.d/agendav.conf
+COPY files/php.ini /etc/php85/conf.d/90-agendav.ini
+COPY files/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY --from=builder /app /app
+COPY files/settings.php /app/config/settings.php
+# The code stays root-owned and read-only for php-fpm; only var/ is writable.
+RUN mkdir -p /app/var/db /app/var/cache /app/var/log /app/var/sessions && \
+    chown -R agendav:nginx /app/var && \
+    chmod -R 750 /app/var
+
+EXPOSE 80
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

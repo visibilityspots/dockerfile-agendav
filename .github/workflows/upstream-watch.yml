@@ -1,0 +1,29 @@
+name: upstream-watch
+
+# On a new upstream version: a new AgenDAV release becomes a tested pull request. See
+# visibilityspots/github-workflows upstream-watch.yml.
+on:
+  # started by Argus when it sees a new upstream version (no schedule: event-driven)
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Force this AgenDAV version (test runs only)
+        required: false
+        type: string
+      expected:
+        description: Version Argus saw upstream (set by Argus)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: write
+
+jobs:
+  watch:
+    uses: visibilityspots/github-workflows/.github/workflows/upstream-watch.yml@main
+    with:
+      name: agendav
+      version: ${{ inputs.version }}
+      expected: ${{ inputs.expected }}

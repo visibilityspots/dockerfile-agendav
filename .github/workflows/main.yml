@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  # upstream-tag.yml dispatches this on the tag it creates
+  workflow_dispatch:
+  push:
+    tags:
+      - '*'
+  # test only: the shared workflow skips deploy on pull requests
+  pull_request:
+    branches: [main]
+# release, CHANGELOG commit: this repo's default token is read-only
+permissions:
+  contents: write
+
+jobs:
+  main:
+    uses: visibilityspots/github-workflows/.github/workflows/main.yml@main
+    with:
+      # the same platforms as dockerfile-baikal: no linux/arm/v6
+      platforms: linux/amd64,linux/arm/v7,linux/arm64
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

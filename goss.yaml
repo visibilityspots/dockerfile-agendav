@@ -1,0 +1,55 @@
+file:
+  /app/src/Version.php:
+    exists: true
+    contents:
+      - "const V = '3.4.0';"
+  # created on start: proves the migrations ran against SQLite
+  /app/var/db/agendav.sqlite:
+    exists: true
+    owner: agendav
+  /app/config/settings.php:
+    exists: true
+    contents:
+      - "'session.handler' => 'native'"
+
+command:
+  php -v:
+    exit-status: 0
+    stdout:
+      - /^PHP 8\.5\./
+  # current == latest. Not migrations:up-to-date: three 1.x-upgrade migrations
+  # skip themselves on a fresh install and stay "not migrated" for good.
+  migrations-at-latest:
+    exec: >-
+      su -s /bin/sh agendav -c 'cd /app && c=$(php bin/agendavcli migrations:current) && l=$(php bin/agendavcli migrations:latest) && echo "$c" && [ "$c" = "$l" ]'
+    exit-status: 0
+    stdout:
+      - AgenDAV\DB\Migrations\Version
+
+process:
+  nginx:
+    running: true
+  php-fpm85:
+    running: true
+
+port:
+  tcp:80:
+    listening: true
+
+http:
+  # not logged in: the app answers and sends you to the login page
+  http://localhost/:
+    status: 302
+    no-follow-redirects: true
+    headers:
+      - "Location: /login"
+  http://localhost/login:
+    status: 200
+    body:
+      - 'name="_token"'
+      - 'name="password"'
+
+user:
+  agendav:
+    exists: true
+    uid: 101

@@ -1,0 +1,10 @@
+# dgoss runs this until it passes (up to 30s) before goss.yaml: the entrypoint
+# runs the migrations before it starts php-fpm and nginx.
+process:
+  nginx:
+    running: true
+  php-fpm85:
+    running: true
+port:
+  tcp:80:
+    listening: true
