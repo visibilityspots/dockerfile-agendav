@@ -43,6 +43,11 @@ http:
     no-follow-redirects: true
     headers:
       - "Location: /login"
+  # health check endpoint: php-fpm ping, no session file
+  http://localhost/healthz:
+    status: 200
+    body:
+      - ok
   http://localhost/login:
     status: 200
     body:
