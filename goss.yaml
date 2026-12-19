@@ -37,7 +37,7 @@ port:
     listening: true
 
 http:
-  # not logged in: the app answers and sends you to the login page
+  # no session yet: the app answers and redirects to its sign-in page
   http://localhost/:
     status: 302
     no-follow-redirects: true
