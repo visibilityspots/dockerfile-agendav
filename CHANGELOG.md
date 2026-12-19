@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v3.4.0-4] - 2026-12-19
+### :bug: Bug Fixes
+- [`06539be`](https://github.com/visibilityspots/dockerfile-agendav/commit/06539bee93ad65931b1a0e454d3cd0e9fe18e5e9) - **build**: pin patched composer versions, build stage on the build platform *(commit by [@visibilityspots](https://github.com/visibilityspots))*
+- [`664ff65`](https://github.com/visibilityspots/dockerfile-agendav/commit/664ff65d104b0741a97ed487e01e9cdeb1180e62) - **build**: patch symfony/http-foundation and symfony/cache in the builder stage *(commit by [@visibilityspots](https://github.com/visibilityspots))*
+
+
 ## [v3.4.0-3] - 2026-12-19
 ### :bug: Bug Fixes
 - [`f1faa67`](https://github.com/visibilityspots/dockerfile-agendav/commit/f1faa6755a9473ba733aaf06f9af5b9f5f47c471) - **docker**: create the agendav user before installing nginx *(commit by [@visibilityspots](https://github.com/visibilityspots))*
@@ -20,3 +26,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [v3.4.0-2]: https://github.com/visibilityspots/dockerfile-agendav/compare/v3.4.0-1...v3.4.0-2
 [v3.4.0-3]: https://github.com/visibilityspots/dockerfile-agendav/compare/v3.4.0-2...v3.4.0-3
+[v3.4.0-4]: https://github.com/visibilityspots/dockerfile-agendav/compare/v3.4.0-3...v3.4.0-4
