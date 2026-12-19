@@ -4,7 +4,9 @@
 # It runs on Alpine with nginx and php-fpm 8.5 (AgenDAV 3.x needs PHP >= 8.5).
 # Settings come from environment variables (files/settings.php); the database
 # is SQLite under /app/var, created and migrated on every start.
-FROM docker.io/library/alpine:3.25 AS builder
+# The builder only produces PHP files, identical on every architecture: run it on
+# the build platform, not under emulation.
+FROM --platform=$BUILDPLATFORM docker.io/library/alpine:3.25 AS builder
 
 ARG VERSION=3.4.0
 ARG SHA256=38fca19564ad377bba4fca12a8cd4aac356d253a639a801517d9f9fc3b9a70f9
@@ -19,11 +21,15 @@ RUN echo "${SHA256}  /tmp/agendav.tar.gz" | sha256sum -c - && \
     grep -q "const V = '${VERSION}';" /app/src/Version.php
 
 # The vendor/ of the tarball lags behind security fixes (Trivy flags
-# vendor/composer/installed.json). Update only the flagged packages and their
-# dependencies; goss.yaml fails when they fall below the fixed versions. Remove a
+# vendor/composer/installed.json). Update only the flagged packages, to the exact
+# fixed versions: the versions are in the command so the layer changes with every
+# bump (the registry build cache keys on its text) and test and release build the
+# same packages. A bump changes this command and goss.yaml together. Remove a
 # package here once an upstream release ships it patched. Composer and its PHP
 # extensions stay in this stage, they never reach the image. composer resolves the
 # dev requirements of the lock file too, even with --no-dev, hence php85-tokenizer.
+# symfony/polyfill-php83 is not flagged: http-foundation needs it and the tarball
+# does not ship it, so it is pinned too instead of taking the newest release.
 RUN apk add --no-cache \
       composer \
       php85 \
@@ -41,8 +47,13 @@ RUN apk add --no-cache \
       php85-zip && \
     ln -sf php85 /usr/bin/php && \
     cd /app && \
-    COMPOSER_ALLOW_SUPERUSER=1 composer update twig/twig symfony/security-core \
-      --with-dependencies --no-dev --no-scripts --no-interaction --no-progress
+    COMPOSER_ALLOW_SUPERUSER=1 composer update \
+      twig/twig:3.31.1 \
+      symfony/security-core:7.4.27 \
+      symfony/http-foundation:7.4.27 \
+      symfony/cache:7.4.27 \
+      symfony/polyfill-php83:1.44.1 \
+      --no-dev --no-scripts --no-interaction --no-progress
 
 FROM docker.io/library/alpine:3.25
 

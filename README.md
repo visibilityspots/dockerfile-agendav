@@ -52,6 +52,11 @@ Serve it over HTTPS (behind a reverse proxy): the session cookie is `Secure`.
 - **AgenDAV comes from the upstream release tarball**, its checksum pinned in the
   `Dockerfile`. The tarball already ships `vendor/` and the built assets, so
   nothing is compiled. It runs on **Alpine** with nginx and php-fpm 8.5.
+- **A few vendored PHP packages are updated at build time.** The tarball's `vendor/`
+  lags behind security fixes, so the builder stage runs `composer update` for the
+  flagged packages (see the `Dockerfile` for which). These come from Packagist, not
+  from the tarball and its checksum; the versions are pinned in the `Dockerfile` and
+  checked in `goss.yaml`.
 - **Sessions are PHP file sessions** (`session.handler = native`): the default
   database sessions need advisory locks, which SQLite does not have.
 - The code is root-owned and read-only for php-fpm (uid 101, `agendav`); only
