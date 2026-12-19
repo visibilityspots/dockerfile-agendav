@@ -22,7 +22,8 @@ RUN echo "${SHA256}  /tmp/agendav.tar.gz" | sha256sum -c - && \
 # vendor/composer/installed.json). Update only the flagged packages and their
 # dependencies; goss.yaml fails when they fall below the fixed versions. Remove a
 # package here once an upstream release ships it patched. Composer and its PHP
-# extensions stay in this stage, they never reach the image.
+# extensions stay in this stage, they never reach the image. composer resolves the
+# dev requirements of the lock file too, even with --no-dev, hence php85-tokenizer.
 RUN apk add --no-cache \
       composer \
       php85 \
@@ -34,6 +35,7 @@ RUN apk add --no-cache \
       php85-openssl \
       php85-phar \
       php85-simplexml \
+      php85-tokenizer \
       php85-xmlreader \
       php85-xmlwriter \
       php85-zip && \
