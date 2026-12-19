@@ -28,6 +28,8 @@ RUN echo "${SHA256}  /tmp/agendav.tar.gz" | sha256sum -c - && \
 # package here once an upstream release ships it patched. Composer and its PHP
 # extensions stay in this stage, they never reach the image. composer resolves the
 # dev requirements of the lock file too, even with --no-dev, hence php85-tokenizer.
+# symfony/polyfill-php83 is not flagged: http-foundation needs it and the tarball
+# does not ship it, so it is pinned too instead of taking the newest release.
 RUN apk add --no-cache \
       composer \
       php85 \
@@ -45,7 +47,12 @@ RUN apk add --no-cache \
       php85-zip && \
     ln -sf php85 /usr/bin/php && \
     cd /app && \
-    COMPOSER_ALLOW_SUPERUSER=1 composer update twig/twig:3.31.1 symfony/security-core:7.4.27 \
+    COMPOSER_ALLOW_SUPERUSER=1 composer update \
+      twig/twig:3.31.1 \
+      symfony/security-core:7.4.27 \
+      symfony/http-foundation:7.4.27 \
+      symfony/cache:7.4.27 \
+      symfony/polyfill-php83:1.44.1 \
       --no-dev --no-scripts --no-interaction --no-progress
 
 FROM docker.io/library/alpine:3.25
