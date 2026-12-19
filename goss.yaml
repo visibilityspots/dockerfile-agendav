@@ -54,7 +54,13 @@ http:
       - 'name="_token"'
       - 'name="password"'
 
+# agendav keeps uid 101: it owns the data in an existing /app/var volume.
+# nginx comes from its package at whatever uid is free, so only its existence is checked.
 user:
   agendav:
     exists: true
     uid: 101
+    groups:
+      - nginx
+  nginx:
+    exists: true

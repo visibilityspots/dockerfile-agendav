@@ -27,7 +27,13 @@ LABEL org.opencontainers.image.title="agendav" \
       org.opencontainers.image.source="https://github.com/visibilityspots/dockerfile-agendav"
 
 # apk upgrade first: the base image lags behind the Alpine repo.
+# agendav is created before nginx is installed: the nginx package creates its own
+# user at the next free system uid, which is now 101. agendav keeps uid 101, the
+# owner of the data in an existing /app/var volume, so it must claim it first. The
+# nginx group has to exist for that; the package then adds its user at another uid.
 RUN apk upgrade --no-cache && \
+    addgroup -S nginx && \
+    adduser -S -D -H -u 101 -G nginx -h /app agendav && \
     apk add --no-cache \
       nginx \
       php85 \
@@ -48,7 +54,6 @@ RUN apk upgrade --no-cache && \
       php85-xmlreader \
       php85-xmlwriter && \
     ln -sf php85 /usr/bin/php && \
-    adduser -S -D -H -u 101 -G nginx -h /app agendav && \
     rm -f /etc/nginx/http.d/default.conf /etc/php85/php-fpm.d/www.conf && \
     ln -sf /dev/stdout /var/log/nginx/access.log && \
     ln -sf /dev/stderr /var/log/nginx/error.log
