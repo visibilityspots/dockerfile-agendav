@@ -18,6 +18,32 @@ RUN echo "${SHA256}  /tmp/agendav.tar.gz" | sha256sum -c - && \
       /app/docker-compose.yml /app/Dockerfile /app/package.json /app/package-lock.json && \
     grep -q "const V = '${VERSION}';" /app/src/Version.php
 
+# The vendor/ of the tarball lags behind security fixes (Trivy flags
+# vendor/composer/installed.json). Update only the flagged packages and their
+# dependencies; goss.yaml fails when they fall below the fixed versions. Remove a
+# package here once an upstream release ships it patched. Composer and its PHP
+# extensions stay in this stage, they never reach the image. composer resolves the
+# dev requirements of the lock file too, even with --no-dev, hence php85-tokenizer.
+RUN apk add --no-cache \
+      composer \
+      php85 \
+      php85-ctype \
+      php85-curl \
+      php85-dom \
+      php85-iconv \
+      php85-mbstring \
+      php85-openssl \
+      php85-phar \
+      php85-simplexml \
+      php85-tokenizer \
+      php85-xmlreader \
+      php85-xmlwriter \
+      php85-zip && \
+    ln -sf php85 /usr/bin/php && \
+    cd /app && \
+    COMPOSER_ALLOW_SUPERUSER=1 composer update twig/twig symfony/security-core \
+      --with-dependencies --no-dev --no-scripts --no-interaction --no-progress
+
 FROM docker.io/library/alpine:3.25
 
 ARG VERSION=3.4.0
@@ -27,7 +53,13 @@ LABEL org.opencontainers.image.title="agendav" \
       org.opencontainers.image.source="https://github.com/visibilityspots/dockerfile-agendav"
 
 # apk upgrade first: the base image lags behind the Alpine repo.
+# agendav is created before nginx is installed: the nginx package creates its own
+# user at the next free system uid, which is now 101. agendav keeps uid 101, the
+# owner of the data in an existing /app/var volume, so it must claim it first. The
+# nginx group has to exist for that; the package then adds its user at another uid.
 RUN apk upgrade --no-cache && \
+    addgroup -S nginx && \
+    adduser -S -D -H -u 101 -G nginx -h /app agendav && \
     apk add --no-cache \
       nginx \
       php85 \
@@ -48,7 +80,6 @@ RUN apk upgrade --no-cache && \
       php85-xmlreader \
       php85-xmlwriter && \
     ln -sf php85 /usr/bin/php && \
-    adduser -S -D -H -u 101 -G nginx -h /app agendav && \
     rm -f /etc/nginx/http.d/default.conf /etc/php85/php-fpm.d/www.conf && \
     ln -sf /dev/stdout /var/log/nginx/access.log && \
     ln -sf /dev/stderr /var/log/nginx/error.log

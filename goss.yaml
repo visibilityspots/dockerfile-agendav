@@ -25,6 +25,14 @@ command:
     exit-status: 0
     stdout:
       - AgenDAV\DB\Migrations\Version
+  # the composer packages Trivy flagged are patched in the builder stage. The upstream
+  # tarball ships twig 3.30.0 and symfony/security-core 7.4.23, which fail this check.
+  vendor-packages-patched:
+    exec: >-
+      php -r '$min = ["twig/twig" => "3.31.1", "symfony/security-core" => "7.4.24"]; $ok = 0; foreach (json_decode(file_get_contents("/app/vendor/composer/installed.json"), true)["packages"] as $p) { if (isset($min[$p["name"]]) && version_compare(ltrim($p["version"], "v"), $min[$p["name"]], ">=")) { $ok++; } } echo $ok === 2 ? "patched" : "vulnerable";'
+    exit-status: 0
+    stdout:
+      - patched
 
 process:
   nginx:
@@ -54,7 +62,13 @@ http:
       - 'name="_token"'
       - 'name="password"'
 
+# agendav keeps uid 101: it owns the data in an existing /app/var volume.
+# nginx comes from its package at whatever uid is free, so only its existence is checked.
 user:
   agendav:
     exists: true
     uid: 101
+    groups:
+      - nginx
+  nginx:
+    exists: true
