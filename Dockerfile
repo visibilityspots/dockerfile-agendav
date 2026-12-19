@@ -18,6 +18,30 @@ RUN echo "${SHA256}  /tmp/agendav.tar.gz" | sha256sum -c - && \
       /app/docker-compose.yml /app/Dockerfile /app/package.json /app/package-lock.json && \
     grep -q "const V = '${VERSION}';" /app/src/Version.php
 
+# The vendor/ of the tarball lags behind security fixes (Trivy flags
+# vendor/composer/installed.json). Update only the flagged packages and their
+# dependencies; goss.yaml fails when they fall below the fixed versions. Remove a
+# package here once an upstream release ships it patched. Composer and its PHP
+# extensions stay in this stage, they never reach the image.
+RUN apk add --no-cache \
+      composer \
+      php85 \
+      php85-ctype \
+      php85-curl \
+      php85-dom \
+      php85-iconv \
+      php85-mbstring \
+      php85-openssl \
+      php85-phar \
+      php85-simplexml \
+      php85-xmlreader \
+      php85-xmlwriter \
+      php85-zip && \
+    ln -sf php85 /usr/bin/php && \
+    cd /app && \
+    COMPOSER_ALLOW_SUPERUSER=1 composer update twig/twig symfony/security-core \
+      --with-dependencies --no-dev --no-scripts --no-interaction --no-progress
+
 FROM docker.io/library/alpine:3.25
 
 ARG VERSION=3.4.0
