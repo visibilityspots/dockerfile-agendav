@@ -2,7 +2,7 @@ file:
   /app/src/Version.php:
     exists: true
     contents:
-      - "const V = '3.4.1';"
+      - "const V = '4.0.0';"
   # created on start: proves the migrations ran against SQLite
   /app/var/db/agendav.sqlite:
     exists: true

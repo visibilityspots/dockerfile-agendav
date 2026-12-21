@@ -8,8 +8,8 @@
 # the build platform, not under emulation.
 FROM --platform=$BUILDPLATFORM docker.io/library/alpine:3.25 AS builder
 
-ARG VERSION=3.4.1
-ARG SHA256=f75478aa048ef28f35eafebf94737d1c85a1cf7a921ebbc8035e0a534a3bbb6d
+ARG VERSION=4.0.0
+ARG SHA256=660f26e66d2b3b16bcf30b5071fea7a5e6cf719097416344e1381d476c108f32
 
 ADD https://github.com/agendav/agendav/releases/download/${VERSION}/agendav-${VERSION}.tar.gz /tmp/agendav.tar.gz
 RUN echo "${SHA256}  /tmp/agendav.tar.gz" | sha256sum -c - && \
@@ -57,7 +57,7 @@ RUN apk add --no-cache \
 
 FROM docker.io/library/alpine:3.25
 
-ARG VERSION=3.4.1
+ARG VERSION=4.0.0
 LABEL org.opencontainers.image.title="agendav" \
       org.opencontainers.image.description="AgenDAV CalDAV web client on Alpine, nginx and php-fpm" \
       org.opencontainers.image.version="${VERSION}" \
