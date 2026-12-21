@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v3.4.1-1] - 2026-12-21
+### :bug: Bug Fixes
+- [`da217b0`](https://github.com/visibilityspots/dockerfile-agendav/commit/da217b051ab5b5f8f714da709782f3f8d656a4ee) - **build**: pin twig 3.32.1 for the 2026-12-21 Twig advisories *(commit by [@visibilityspots](https://github.com/visibilityspots))*
+
+### :construction_worker: Build System
+- [`652cb3e`](https://github.com/visibilityspots/dockerfile-agendav/commit/652cb3ed41d0b1359f34e485cc0baad5c70a7bf8) - **deps**: bump agendav to 3.4.1 *(commit by [@github-actions[bot]](https://github.com/apps/github-actions))*
+- [`e87abf3`](https://github.com/visibilityspots/dockerfile-agendav/commit/e87abf3d14dfba2e2ee6e39637f76ec49f70e4b1) - **upstream-watch**: pass the Gotify token for bump-PR messages *(commit by [@visibilityspots](https://github.com/visibilityspots))*
+
+
 ## [v3.4.0-4] - 2026-12-19
 ### :bug: Bug Fixes
 - [`06539be`](https://github.com/visibilityspots/dockerfile-agendav/commit/06539bee93ad65931b1a0e454d3cd0e9fe18e5e9) - **build**: pin patched composer versions, build stage on the build platform *(commit by [@visibilityspots](https://github.com/visibilityspots))*
@@ -27,3 +36,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [v3.4.0-2]: https://github.com/visibilityspots/dockerfile-agendav/compare/v3.4.0-1...v3.4.0-2
 [v3.4.0-3]: https://github.com/visibilityspots/dockerfile-agendav/compare/v3.4.0-2...v3.4.0-3
 [v3.4.0-4]: https://github.com/visibilityspots/dockerfile-agendav/compare/v3.4.0-3...v3.4.0-4
+[v3.4.1-1]: https://github.com/visibilityspots/dockerfile-agendav/compare/v3.4.0-4...v3.4.1-1
