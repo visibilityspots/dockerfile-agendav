@@ -48,7 +48,7 @@ RUN apk add --no-cache \
     ln -sf php85 /usr/bin/php && \
     cd /app && \
     COMPOSER_ALLOW_SUPERUSER=1 composer update \
-      twig/twig:3.31.1 \
+      twig/twig:3.32.1 \
       symfony/security-core:7.4.27 \
       symfony/http-foundation:7.4.27 \
       symfony/cache:7.4.27 \
